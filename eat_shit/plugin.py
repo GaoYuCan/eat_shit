@@ -1,6 +1,7 @@
 import binaryninja as bn
 
 from .driver import handle_obfuscated_func
+from .core.metadata import store_unflat_state_slot
 from .workflow.registry import register_workflow
 
 
@@ -14,8 +15,13 @@ def register_plugin() -> None:
 
     register_workflow()
     bn.PluginCommand.register_for_function(
+        "eat_shit\\Set Unflat State Slot",
+        "Set the stack slot used by unflat for the current function.",
+        _set_unflat_state_slot,
+    )
+    bn.PluginCommand.register_for_function(
         "eat_shit\\Run On Function",
-        "Recover indirect jumps and fold constant pointers.",
+        "Recover indirect jumps, fold constant pointers, and run unflat when configured.",
         _run_on_function,
     )
     _REGISTERED = True
@@ -26,3 +32,58 @@ def _run_on_function(bv, func) -> None:
         handle_obfuscated_func(bv, func)
     except Exception as error:
         print(f"[eat_shit] {func.name}: {error}", flush=True)
+
+
+def _set_unflat_state_slot(bv, func) -> None:
+    text = bn.interaction.get_text_line_input("State slot: (-0x2f4, 4)", "Set Unflat State Slot")
+    if text is None:
+        return
+    if isinstance(text, bytes):
+        text = text.decode()
+    spec = text.strip()
+    if not spec:
+        print(f"[eat_shit] {func.name}: state slot is empty", flush=True)
+        return
+
+    try:
+        slot = _parse_state_slot(spec)
+    except ValueError as error:
+        print(f"[eat_shit] {func.name}: {error}", flush=True)
+        return
+
+    if not _has_stack_slot(func, slot):
+        print(f"[eat_shit] {func.name}: stack slot {_format_state_slot(slot)} not found", flush=True)
+        return
+
+    store_unflat_state_slot(bv, func.start, slot)
+    print(f"[eat_shit] {func.name}: unflat state slot set to {_format_state_slot(slot)}", flush=True)
+
+
+def _parse_state_slot(text: str) -> tuple[int, int]:
+    raw = text.strip()
+    if raw.startswith("(") and raw.endswith(")"):
+        raw = raw[1:-1]
+    parts = [part.strip() for part in raw.split(",")]
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+        raise ValueError("state slot must look like (-0x2f4, 4)")
+    offset = int(parts[0], 0)
+    size = int(parts[1], 0)
+    if size <= 0:
+        raise ValueError("state slot size must be positive")
+    return offset, size
+
+
+def _has_stack_slot(func, slot: tuple[int, int]) -> bool:
+    offset, size = slot
+    for var in getattr(func, "stack_layout", ()):
+        if getattr(var, "storage", None) != offset:
+            continue
+        var_type = getattr(var, "type", None)
+        if var_type is not None and getattr(var_type, "width", None) == size:
+            return True
+    return False
+
+
+def _format_state_slot(slot: tuple[int, int]) -> str:
+    offset, size = slot
+    return f"({offset:+#x}, {size})"

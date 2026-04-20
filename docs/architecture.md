@@ -15,10 +15,14 @@
   基于切片和模拟求解间接跳转的两个目标地址。
 - `eat_shit/analysis/stack_init.py`
   收集入口块初始化的栈局部变量。
+- `eat_shit/analysis/unflat.py`
+  负责分发器识别、case 出口求解和 unflat patch 规划。
 - `eat_shit/workflow/ijmp_patch_pass.py`
   把已求解的间接跳转改成 `if goto`。
 - `eat_shit/workflow/constant_fold_pass.py`
   把能求成 section pointer 的表达式折叠成 `CONST_PTR`。
+- `eat_shit/workflow/unflat_pass.py`
+  读取状态槽配置，恢复 case 之间的直接 CFG。
 - `eat_shit/workflow/registry.py`
   注册 workflow 和 pass。
 
@@ -30,10 +34,12 @@
 2. 求解间接跳转目标并写入 metadata。
 3. 触发重分析。
 
-workflow 在 MLIL 生成前按顺序执行：
+workflow 分两段执行：
 
 1. `ijmp_patch_pass`
 2. `constant_fold_pass`
+3. 生成 MLIL / HLIL
+4. `unflat_pass`
 
 这样 LLIL、MLIL、HLIL 都会直接反映 patch 结果。
 
@@ -43,3 +49,5 @@ workflow 在 MLIL 生成前按顺序执行：
   保存 `jump_addr -> {cmp_addr, t0, t1}`。
 - `eat_shit.stackInit`
   保存 `fn_start -> {(offset, size): value}` 的序列化结果。
+- `eat_shit.unflatState`
+  保存 `fn_start -> {offset, size}`，只描述当前函数的状态槽配置。
