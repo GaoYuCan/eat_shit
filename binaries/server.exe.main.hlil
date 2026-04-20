@@ -1,0 +1,179 @@
+// main @ 0x140001000  hlil_blocks=76  mlil_blocks=211  llil_blocks=107
+int32_t var_1c = 0x2e0f1794
+int32_t var_18 = 0x2e0f1794
+int32_t var_24 = 0
+char* var_2f0 = nullptr
+int32_t (* var_300)(uint16_t wVersionRequested, WSADATA* lpWSAData) = WSAStartup
+int32_t var_304 = 0x2e0f1794
+WSADATA wSAData
+int32_t rax = WSAStartup(0x202, &wSAData)
+int32_t var_2f4 = 0x9b47b2b2
+void var_2e8
+SOCKET s
+SOCKET s_1
+int32_t var_20
+int512_t entry_zmm1
+
+while (true)
+    switch (var_2f4)
+        case 0x78924b9
+            var_20 = var_18
+            int32_t r9_7 = var_18 + 0x72b5833d
+            
+            if (sub_140004be0(&var_20, var_2f0, 0xae109534, 0x2e0f1794) != 0)
+                r9_7 = var_18 + 0x78c86f5e
+            
+            var_2f4 = r9_7
+        case 0x85ef1f3
+            s_1 = socket(2, SOCK_STREAM, 6)
+            int32_t rdx_4 = var_18 + 0x556bf0ba
+            
+            if (s_1 == -1)
+                rdx_4 = var_18 - 0x62ecdc7c
+            
+            var_2f4 = rdx_4
+        case 0xc309956
+            sub_140008480(0x1400355e0, 0x14002770d)
+            int32_t var_3b4_1 = sub_14000aba0(0x1400355e0, -0x51ef6acc, entry_zmm1)
+            sub_1400085f0(0x140035624, 0x140027773)
+            sub_14000ac60(&var_2e8, 0x100, 0x140035624, sub_14000ac60)
+            var_2f4 = var_18 + 0x194fa247
+        case 0x1ef342bc
+            sub_140008310(0x1400355c4, 0x1400276c7)
+            int32_t r9_5 = var_18 - 0x2685f2db
+            
+            if (sub_140025c80(var_2f0, 0x1400355c4) == 0)
+                r9_5 = var_18 - 0x21de7e3e
+            
+            var_2f4 = r9_5
+        case 0x3ac836d0
+            sub_1400088d0(0x140035654, 0x140027801)
+            sub_14000aba0(0x140035654, -0x51ef6acc, entry_zmm1)
+            var_2f4 = var_18 - 0x3becf960
+        case 0x475eb9db
+            var_20 = var_18
+            int32_t r10_5 = var_18 - 0x466db9a1
+            
+            if (sub_140005c70(&var_20, s, &var_2e8, 0xae109534) != 0)
+                r10_5 = var_18 + 0xcb91f3c
+            
+            var_2f4 = r10_5
+        case 0x636e6e60
+            int32_t var_40c_1 = closesocket(s)
+            int32_t var_410_1 = closesocket(s_1)
+            WSACleanup()
+            var_24 = 0
+            var_2f4 = var_18 - 0x7b97bf14
+        case 0x837b084e
+            int16_t name
+            sub_140025160(&name, 0, 0x10)
+            name = 2
+            uint32_t var_1dc_1 = htonl(0x7f000001)
+            uint16_t var_1de_1 = htons(0x15be)
+            int32_t r9_2 = var_18 + 0x61b760ee
+            
+            if (bind(s_1, &name, 0x10) == 0xffffffff)
+                r9_2 = var_18 - 0x58813673
+            
+            var_2f4 = r9_2
+        case 0x87a566c0
+            sub_1400081a0(0x140035594, 0x140027666)
+            sub_14000aba0(0x140035594, -0x51ef6acc, entry_zmm1)
+            var_2f4 = var_18 - 0x4cc7a81b
+        case 0x8fc67882
+            int32_t r8_10 = var_18 + 0x6ea618a1
+            
+            if (listen(s_1, 1) == 0xffffffff)
+                r8_10 = var_18 - 0x3dc21e7c
+            
+            var_2f4 = r8_10
+        case 0x9b47b2b2
+            int32_t rdx_2 = var_18 - 0x25b025a1
+            
+            if (rax != 0)
+                rdx_2 = var_18 - 0x53b6daa0
+            
+            var_2f4 = rdx_2
+        case 0x9cb53035
+            sub_140007d50(0x14003552c, 0x14002756f)
+            int32_t var_354_1 = sub_14000aba0(0x14003552c, 0x15be, entry_zmm1)
+            s = accept(s_1, nullptr, nullptr)
+            int32_t rdi_2 = var_18 - 0x512b0354
+            
+            if (s == -1)
+                rdi_2 = var_18 - 0x6e89e28b
+            
+            var_2f4 = rdi_2
+        case 0xa0c49ad1
+            sub_1400085f0(0x140035624, 0x140027773)
+            sub_14000ac60(&var_2e8, 0x100, 0x140035624, 0xae109534)
+            var_2f4 = var_18 - 0x3161b813
+        case 0xa6d786f2
+            sub_140008760(0x14003563c, 0x1400277b0)
+            sub_14000ac60(&var_2e8, 0x100, 0x14003563c, 0xae109534)
+            var_2f4 = var_18 - 0x3161b813
+        case 0xb2775880
+            break
+        case 0xbf853509
+            sub_140007ec0(0x140035554, 0x1400275ce)
+            int32_t var_364_1 = sub_14000aba0(0x140035554, -0x51ef6acc, entry_zmm1)
+            int32_t var_368_1 = closesocket(s_1)
+            WSACleanup()
+            var_24 = 1
+            var_2f4 = var_18 - 0x7b97bf14
+        case 0xcb04330e
+            j_sub_1400180c0(var_2f0)
+            var_2f4 = var_18 + 0x355f56cc
+        case 0xcb223b18
+            sub_140007900(0x1400354cc, 0x140027498)
+            int32_t var_31c_1 = sub_14000aba0(0x1400354cc, -0x51ef6acc, entry_zmm1)
+            WSACleanup()
+            var_24 = 1
+            var_2f4 = var_18 - 0x7b97bf14
+        case 0xd58de121
+            sub_140007a70(0x1400354ec, 0x1400274df)
+            int32_t var_32c_1 = sub_14000aba0(0x1400354ec, -0x51ef6acc, entry_zmm1)
+            int32_t var_330_1 = closesocket(s_1)
+            WSACleanup()
+            var_24 = 1
+            var_2f4 = var_18 - 0x7b97bf14
+        case 0xda583cf4
+            sub_140007790(0x1400354a8, 0x140027455)
+            sub_14000aba0(0x1400354a8, -0x51ef6acc, entry_zmm1)
+            var_24 = 1
+            var_2f4 = var_18 - 0x7b97bf14
+        case 0xdce41440
+            sub_140008030(0x140035574, 0x14002761c)
+            int32_t rax_121 = sub_14000aba0(0x140035574, -0x51ef6acc, entry_zmm1)
+            var_20 = var_18
+            int32_t var_37c_1 = rax_121
+            var_2f0 = sub_1400034f0(&var_20, s, 0xae109534)
+            int32_t rsi_4 = var_18 + 0x59964f2c
+            
+            if (var_2f0 != 0)
+                rsi_4 = var_18 - 0xf1bd4d8
+            
+            var_2f4 = rsi_4
+        case 0xe1476f79
+            int32_t rdx_13 = var_18 + 0x355f56cc
+            
+            if (var_2f0 != 0)
+                rdx_13 = var_18 - 0x630ae486
+            
+            var_2f4 = rdx_13
+        case 0xe7a15df3
+            sub_140008a40(0x140035688, 0x140027860)
+            sub_14000aba0(0x140035688, -0x51ef6acc, entry_zmm1)
+            var_2f4 = var_18 - 0x3becf960
+        case 0xf04cf918
+            sub_140007be0(0x14003550c, 0x14002752e)
+            int32_t var_33c_1 = sub_14000aba0(0x14003550c, -0x51ef6acc, entry_zmm1)
+            int32_t var_340_1 = closesocket(s_1)
+            WSACleanup()
+            var_24 = 1
+            var_2f4 = var_18 - 0x7b97bf14
+        case 0xf2221e34
+            var_2f4 = var_18 - 0x4cc7a81b
+        case 0xfcad5f81
+            var_2f4 = var_18 + 0x194fa247
+return zx.q(var_24)
