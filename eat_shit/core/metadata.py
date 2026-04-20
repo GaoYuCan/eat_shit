@@ -1,6 +1,7 @@
 IJMP_TARGETS_KEY = "eat_shit.ijmpTargets"
 STACK_INIT_KEY = "eat_shit.stackInit"
 UNFLAT_STATE_KEY = "eat_shit.unflatState"
+FUNCTION_KEY_KEY = "eat_shit.functionKey"
 
 
 def load_ijmp_targets(bv) -> dict | None:
@@ -63,6 +64,27 @@ def store_unflat_state_slot(bv, fn_start: int, slot: tuple[int, int]) -> None:
     entry["size"] = int(size)
     raw[hex(fn_start)] = entry
     bv.store_metadata(UNFLAT_STATE_KEY, raw)
+
+
+def load_function_key(bv, fn_start: int) -> int | None:
+    try:
+        raw = bv.query_metadata(FUNCTION_KEY_KEY)
+    except KeyError:
+        return None
+    value = raw.get(hex(fn_start))
+    return None if value is None else int(value)
+
+
+def store_function_key(bv, fn_start: int, key_val: int | None) -> None:
+    try:
+        raw = dict(bv.query_metadata(FUNCTION_KEY_KEY))
+    except KeyError:
+        raw = {}
+    if key_val is None:
+        raw.pop(hex(fn_start), None)
+    else:
+        raw[hex(fn_start)] = int(key_val)
+    bv.store_metadata(FUNCTION_KEY_KEY, raw)
 
 
 def _to_signed_offset(value) -> int:

@@ -1,7 +1,7 @@
 import binaryninja as bn
 
 from .driver import handle_obfuscated_func
-from .core.metadata import store_unflat_state_slot
+from .core.metadata import load_function_key, store_function_key, store_unflat_state_slot
 from .workflow.registry import register_workflow
 
 
@@ -14,6 +14,11 @@ def register_plugin() -> None:
         return
 
     register_workflow()
+    bn.PluginCommand.register_for_function(
+        "eat_shit\\Set Function Key",
+        "Set the constant key value loaded from the first argument pointer.",
+        _set_function_key,
+    )
     bn.PluginCommand.register_for_function(
         "eat_shit\\Set Unflat State Slot",
         "Set the stack slot used by unflat for the current function.",
@@ -32,6 +37,32 @@ def _run_on_function(bv, func) -> None:
         handle_obfuscated_func(bv, func)
     except Exception as error:
         print(f"[eat_shit] {func.name}: {error}", flush=True)
+
+
+def _set_function_key(bv, func) -> None:
+    current = load_function_key(bv, func.start)
+    prompt = "Key value (empty to clear)"
+    if current is not None:
+        prompt = f"Key value (empty to clear, current={hex(current)})"
+    text = bn.interaction.get_text_line_input(prompt, "Set Function Key")
+    if text is None:
+        return
+    if isinstance(text, bytes):
+        text = text.decode()
+    raw = text.strip()
+    if not raw:
+        store_function_key(bv, func.start, None)
+        print(f"[eat_shit] {func.name}: function key cleared", flush=True)
+        _refresh_function(bv, func)
+        return
+    try:
+        key_val = int(raw, 0)
+    except ValueError:
+        print(f"[eat_shit] {func.name}: invalid key value '{raw}'", flush=True)
+        return
+    store_function_key(bv, func.start, key_val)
+    print(f"[eat_shit] {func.name}: function key set to {hex(key_val)}", flush=True)
+    _refresh_function(bv, func)
 
 
 def _set_unflat_state_slot(bv, func) -> None:
@@ -87,3 +118,8 @@ def _has_stack_slot(func, slot: tuple[int, int]) -> bool:
 def _format_state_slot(slot: tuple[int, int]) -> str:
     offset, size = slot
     return f"({offset:+#x}, {size})"
+
+
+def _refresh_function(bv, func) -> None:
+    func.reanalyze()
+    bv.update_analysis_and_wait()

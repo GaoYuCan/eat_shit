@@ -1,10 +1,10 @@
 import binaryninja as bn
 
-from . import constant_fold_pass, ijmp_patch_pass, unflat_pass
+from . import constant_fold_pass, func_key_pass, ijmp_patch_pass, unflat_pass
 
 
 WORKFLOW_NAME = "eat_shit.workflow"
-_PRE_MLIL_MODULES = (ijmp_patch_pass, constant_fold_pass)
+_PRE_MLIL_MODULES = (func_key_pass, ijmp_patch_pass, constant_fold_pass)
 _PRE_HLIL_MODULES = (unflat_pass,)
 
 

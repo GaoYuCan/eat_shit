@@ -79,7 +79,7 @@ else
                     
                     var_20 = var_18
                     
-                    if (sub_140005c70(&var_20, s_1, &var_2e8, 0xae109534) != 0)
+                    if (sub_140005c70(&var_20, s_1, &var_2e8, entry_zmm1) != 0)
                         sub_1400088d0(0x140035654, 0x140027801)
                         sub_14000aba0(0x140035654, -0x51ef6acc, entry_zmm1)
                     else

@@ -17,6 +17,8 @@
   收集入口块初始化的栈局部变量。
 - `eat_shit/analysis/unflat.py`
   负责分发器识别、case 出口求解和 unflat patch 规划。
+- `eat_shit/workflow/func_key_pass.py`
+  把入口块内从首参指针读取 key 的表达式改成常量。
 - `eat_shit/workflow/ijmp_patch_pass.py`
   把已求解的间接跳转改成 `if goto`。
 - `eat_shit/workflow/constant_fold_pass.py`
@@ -36,10 +38,11 @@
 
 workflow 分两段执行：
 
-1. `ijmp_patch_pass`
-2. `constant_fold_pass`
-3. 生成 MLIL / HLIL
-4. `unflat_pass`
+1. `func_key_pass`
+2. `ijmp_patch_pass`
+3. `constant_fold_pass`
+4. 生成 MLIL / HLIL
+5. `unflat_pass`
 
 这样 LLIL、MLIL、HLIL 都会直接反映 patch 结果。
 
@@ -51,3 +54,5 @@ workflow 分两段执行：
   保存 `fn_start -> {(offset, size): value}` 的序列化结果。
 - `eat_shit.unflatState`
   保存 `fn_start -> {offset, size}`，只描述当前函数的状态槽配置。
+- `eat_shit.functionKey`
+  保存 `fn_start -> key_value`，供 `func_key_pass` 把 `*rcx` 读改成常量。

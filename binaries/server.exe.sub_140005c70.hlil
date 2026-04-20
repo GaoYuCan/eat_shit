@@ -1,0 +1,48 @@
+// sub_140005c70 @ 0x140005c70  hlil_blocks=8  mlil_blocks=8  llil_blocks=31
+int32_t var_28 = 0x2e0f1794
+int64_t lpMem = 0
+int64_t var_50 = 0
+int32_t var_58 = 0
+int32_t var_60 = 0x2e0f1794
+void* const var_68 = &data_1400273f0
+int64_t (* var_70)(int64_t arg1, int64_t arg2, int64_t arg3, int64_t arg4, int64_t arg5, int64_t arg6, int64_t arg7) = sub_14000b2e0
+int32_t var_5c = 0x8fd62dce
+int32_t var_30
+
+if (sub_14000b2e0(0x140027400, 0x10, &data_1400273f0, arg3, sub_140025d00(arg3), &lpMem, &var_50) != 0)
+    sub_14000a570(0x14003592c, 0x140027e48)
+    sub_14000aba0(0x14003592c, 0x3e704488, arg4)
+    var_30 = 0xffffffff
+else
+    int32_t rax_28 = var_50.d
+    int32_t var_2c = var_28
+    uint8_t var_54
+    sub_1400072a0(&var_2c, &var_54, rax_28)
+    sub_14000a6e0(0x14003595c, 0x140027e9f)
+    int32_t rax_29 = sub_14000aba0(0x14003595c, arg3, arg4)
+    int64_t r9_1 = var_50
+    int64_t lpMem_1 = lpMem
+    var_2c = var_28
+    int32_t var_ac_1 = rax_29
+    sub_14000a850(0x140035984, 0x140027ef4)
+    sub_140006d60(&var_2c, 0x140035984, lpMem_1, r9_1)
+    var_2c = var_28
+    sub_14000a9c0(0x1400359a0, 0x140027f3a)
+    sub_140006d60(&var_2c, 0x1400359a0, &var_54, 4)
+    var_2c = var_28
+    int32_t rax_34 = sub_1400072f0(&var_2c, arg2, &var_54, 4)
+    int32_t rax_36
+    
+    if (rax_34 == 0)
+        int32_t rax_35 = var_50.d
+        int64_t lpMem_2 = lpMem
+        var_2c = var_28
+        rax_36 = sub_1400072f0(&var_2c, arg2, lpMem_2, zx.q(rax_35))
+    
+    if (rax_34 != 0 || rax_36 != 0)
+        var_58 = 0xffffffff
+    
+    HeapFree(GetProcessHeap(), 0, lpMem)
+    var_30 = var_58
+
+return zx.q(var_30)
