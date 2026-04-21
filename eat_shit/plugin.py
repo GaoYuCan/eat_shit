@@ -1,11 +1,14 @@
 import binaryninja as bn
+from binaryninja import Settings, SettingsScope
 
 from .driver import handle_obfuscated_func
 from .core.metadata import load_function_key, store_function_key, store_unflat_state_slot
-from .workflow.registry import register_workflow
+from .workflow.registry import WORKFLOW_NAME, register_workflow
 
 
 _REGISTERED = False
+_RUN_TASKS = set()
+DEFAULT_WORKFLOW_NAME = "core.function.baseAnalysis"
 
 
 def register_plugin() -> None:
@@ -14,6 +17,11 @@ def register_plugin() -> None:
         return
 
     register_workflow()
+    bn.PluginCommand.register_for_address(
+        "eat_shit\\Toggle Workflow",
+        "Switch the current view between the default workflow and eat_shit.workflow.",
+        _toggle_workflow,
+    )
     bn.PluginCommand.register_for_function(
         "eat_shit\\Set Function Key",
         "Set the constant key value loaded from the first argument pointer.",
@@ -33,10 +41,13 @@ def register_plugin() -> None:
 
 
 def _run_on_function(bv, func) -> None:
-    try:
-        handle_obfuscated_func(bv, func)
-    except Exception as error:
-        print(f"[eat_shit] {func.name}: {error}", flush=True)
+    current = _current_workflow(bv)
+    if current != WORKFLOW_NAME:
+        print(f"[eat_shit] {func.name}: workflow is {current!r}, switch to {WORKFLOW_NAME!r} first", flush=True)
+        return
+    task = _RunOnFunctionTask(bv, func.start)
+    _RUN_TASKS.add(task)
+    task.start()
 
 
 def _set_function_key(bv, func) -> None:
@@ -53,7 +64,7 @@ def _set_function_key(bv, func) -> None:
     if not raw:
         store_function_key(bv, func.start, None)
         print(f"[eat_shit] {func.name}: function key cleared", flush=True)
-        _refresh_function(bv, func)
+        _refresh_function_async(bv, func)
         return
     try:
         key_val = int(raw, 0)
@@ -62,7 +73,7 @@ def _set_function_key(bv, func) -> None:
         return
     store_function_key(bv, func.start, key_val)
     print(f"[eat_shit] {func.name}: function key set to {hex(key_val)}", flush=True)
-    _refresh_function(bv, func)
+    _refresh_function_async(bv, func)
 
 
 def _set_unflat_state_slot(bv, func) -> None:
@@ -120,6 +131,57 @@ def _format_state_slot(slot: tuple[int, int]) -> str:
     return f"({offset:+#x}, {size})"
 
 
-def _refresh_function(bv, func) -> None:
+def _refresh_function_async(bv, func) -> None:
     func.reanalyze()
-    bv.update_analysis_and_wait()
+    bv.update_analysis()
+
+
+def _toggle_workflow(bv, _addr) -> None:
+    current = _current_workflow(bv)
+    target = DEFAULT_WORKFLOW_NAME if current == WORKFLOW_NAME else WORKFLOW_NAME
+    _set_workflow(bv, target)
+    print(f"[eat_shit] workflow switched to {target}", flush=True)
+
+
+def _current_workflow(bv) -> str:
+    current = Settings().get_string("analysis.workflows.functionWorkflow", bv)
+    return current or DEFAULT_WORKFLOW_NAME
+
+
+def _set_workflow(bv, workflow_name: str) -> None:
+    settings = Settings()
+    ok = settings.set_string(
+        "analysis.workflows.functionWorkflow",
+        workflow_name,
+        bv,
+        SettingsScope.SettingsResourceScope,
+    )
+    if not ok:
+        raise RuntimeError(f"failed to set function workflow to {workflow_name}")
+    bv.update_analysis()
+
+
+class _RunOnFunctionTask(bn.BackgroundTaskThread):
+    def __init__(self, bv, fn_start: int):
+        self.bv = bv
+        self.fn_start = fn_start
+        super().__init__(f"eat_shit: {hex(fn_start)}", True)
+
+    def run(self) -> None:
+        try:
+            self.progress = f"eat_shit: waiting for analysis {hex(self.fn_start)}"
+            self.bv.update_analysis_and_wait()
+            func = _find_function_by_start(self.bv, self.fn_start)
+            self.progress = f"eat_shit: running {func.name}"
+            handle_obfuscated_func(self.bv, func)
+        except Exception as error:
+            print(f"[eat_shit] {hex(self.fn_start)}: {error}", flush=True)
+        finally:
+            _RUN_TASKS.discard(self)
+
+
+def _find_function_by_start(bv, fn_start: int):
+    for func in bv.functions:
+        if func.start == fn_start:
+            return func
+    raise RuntimeError(f"function {hex(fn_start)} not found")
